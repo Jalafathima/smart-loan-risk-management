@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Loan Risk Management Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Background Animation -->
+<div class="background-animation"></div>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="logo-section">
+        <img src="/static/logo.png" class="logo">
+        <h2>Smart Loan Risk Management</h2>
+    </div>
+
+    <div class="nav-actions">
+        <button onclick="toggleTheme()" class="toggle-btn">🌙</button>
+        <a href="/export" class="export-btn">Export</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ADD LOAN -->
+    <div class="card">
+        <h3>Add New Loan</h3>
+        <form action="/add-loan" method="post" class="loan-form">
+            <input type="number" name="income" placeholder="Income" required>
+            <input type="number" name="credit_score" placeholder="Credit Score" required>
+            <input type="number" name="loan_amount" placeholder="Loan Amount" required>
+            <input type="number" name="dti" placeholder="DTI %" required>
+            <button type="submit" class="primary-btn">Add Loan</button>
+        </form>
+    </div>
+
+    <!-- LOAN TABLE -->
+    <div class="card">
+        <h3>Loan Records</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Income</th>
+                    <th>Credit</th>
+                    <th>Loan</th>
+                    <th>DTI</th>
+                    <th>Risk</th>
+                    <th>Probability</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.id }}</td>
+                    <td>{{ loan.income }}</td>
+                    <td>{{ loan.credit_score }}</td>
+                    <td>{{ loan.loan_amount }}</td>
+                    <td>{{ loan.dti }}%</td>
+                    <td>
+                        <span class="risk-badge {{ loan.risk|lower }}">
+                            {{ loan.risk }}
+                        </span>
+                    </td>
+                    <td>{{ (loan.probability * 100)|round(2) }}%</td>
+                    <td>
+                        <span class="status-badge {{ loan.status|lower }}">
+                            {{ loan.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/update_status/{{ loan.id }}/Approved" class="approve-btn">Approve</a>
+                        <a href="/update_status/{{ loan.id }}/Rejected" class="reject-btn">Reject</a>
+                        <a href="/delete/{{ loan.id }}" class="delete-btn"
+                           onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- CHARTS SECTION -->
+    <div class="charts">
+
+        <!-- PIE CHART -->
+        <div class="card chart-card">
+            <h3>Risk Distribution</h3>
+            <canvas id="riskChart"></canvas>
+        </div>
+
+        <!-- LINE CHART -->
+        <div class="card chart-card">
+            <h3>Monthly Loan Trend</h3>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    function toggleTheme() {
+        document.body.classList.toggle("dark");
+    }
+
+    // -------- PIE CHART --------
+    const riskLabels = [
+        {% for item in risk_data %}
+            "{{ item.risk }}",
+        {% endfor %}
+    ];
+
+    const riskCounts = [
+        {% for item in risk_data %}
+            {{ item.count }},
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById("riskChart"), {
+        type: "pie",
+        data: {
+            labels: riskLabels,
+            datasets: [{
+                data: riskCounts,
+                backgroundColor: ["#28a745", "#ffc107", "#dc3545"]
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: {
+                animateScale: true,
+                duration: 1500
+            }
+        }
+    });
+
+    // -------- LINE CHART --------
+    const monthlyLabels = [
+        {% for item in monthly_data %}
+            "{{ item.month }}",
+        {% endfor %}
+    ];
+
+    const monthlyCounts = [
+        {% for item in monthly_data %}
+            {{ item.count }},
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: "Loans",
+                data: monthlyCounts,
+                borderColor: "#007bff",
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: {
+                duration: 2000
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>

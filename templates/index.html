@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loan Risk Prediction</title>
+</head>
+<body>
+    <h2>Smart Loan Risk Prediction & Management</h2>
+
+    <form action="/predict" method="post">
+        Income: <input type="number" name="income" required><br><br>
+        Credit Score: <input type="number" name="credit_score" required><br><br>
+        Loan Amount: <input type="number" name="loan_amount" required><br><br>
+        Debt-to-Income (%): <input type="number" name="dti" required><br><br>
+
+        <button type="submit">Predict Risk</button>
+    </form>
+
+    {% if result %}
+        <h3>Risk Level: {{ result }}</h3>
+        <h3>Default Probability: {{ probability }}%</h3>
+    {% endif %}
+</body>
+</html>
