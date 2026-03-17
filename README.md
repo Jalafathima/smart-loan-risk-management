@@ -34,10 +34,15 @@ This system helps in evaluating loan applications, categorizing risk levels, and
 smart-loan-risk-management/
 │
 ├── main.py # FastAPI main application
+|
 ├── database.py # Database connection and schema
+|
 ├── model.py # ML model logic (if used)
+|
 ├── loan_model.pkl # Trained model file
+|
 ├── requirements.txt # Dependencies
+|
 │
 ├── templates/ # HTML files
 │ ├── login.html
